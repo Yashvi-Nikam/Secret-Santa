@@ -5,7 +5,30 @@
 const SUPABASE_URL = "https://urnsjzahiblaefiffosf.supabase.co";
 const SERVICE_ROLE_KEY = "sb_secret_jaaCP3e0OugUdTWGfnkzRw_FfDPKz84";   // Project Settings -> API -> service_role (secret)
 const PASSWORD = "Password123";                      // the one shared password (at least 6 characters)
-const NAMES = [""];           // put all 25 first names here, each different
+const NAMES = [
+  "Yash Meshram",
+  "Hemant Shriram Yais",
+  "Mansi Singanjude",
+  "Rahul Ingle",
+  "Abhishek Mankar",
+  "Adarsh Dongre",
+  "Rahul Suryawanshi",
+  "Yashvi Nikam",
+  "Pranjali Thakare",
+  "Tejas Jaulkar",
+  "Hitoshi Manvatkar",
+  "Tanvi Sirsat",
+  "Prachi Patil",
+  "Vaishali Shekhawat",
+  "Shivraj Pannase",
+  "Manjiri Chavan",
+  "Namrata Chikhalkar",
+  "Ganesh Jangam",
+  "Kirti Sonwane",
+  "Yash Sorate",
+  "Rajakumar Vanipenta",
+  "Rushikesh Laddha"
+];          // put all 25 first names here, each different
 
 const slug = n => n.toLowerCase().trim().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "");
 const headers = { apikey: SERVICE_ROLE_KEY, Authorization: "Bearer " + SERVICE_ROLE_KEY, "Content-Type": "application/json" };
