@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Office Secret Santa 🎅</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff3ea;--card:#fff;--ink:#2a1a1a;--mute:#7a6560;--red:#d62839;--green:#1f7a52;--line:#f2d9cc;--chip:#ffe3e3;--pop:#ffd23f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1415;--card:#271c1e;--ink:#f6e9e4;--mute:#b79d96;--red:#ff6b7a;--green:#5fd3a0;--line:#3d2c2f;--chip:#3a2227;--pop:#e0b82e}}
+:root[data-theme="dark"]{--bg:#1b1415;--card:#271c1e;--ink:#f6e9e4;--mute:#b79d96;--red:#ff6b7a;--green:#5fd3a0;--line:#3d2c2f;--chip:#3a2227;--pop:#e0b82e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+main{max-width:880px;margin:0 auto;padding:20px 16px 60px;position:relative;z-index:1}
+.view{display:none}.view.on{display:block}
+h1{font-size:32px;margin:8px 0;line-height:1.15}h1 span{color:var(--red)}
+.center{text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+input[type=text],input[type=url],input[type=email],textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:70px;resize:vertical}
+.nos{display:flex;flex-wrap:wrap;gap:8px}
+.nos label,.chk{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;background:var(--chip);padding:6px 10px;border-radius:20px;cursor:pointer}
+button,.btn{background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost{background:transparent;color:var(--red);border:2px solid var(--red)}
+.hint,.msg{font-size:13px;color:var(--mute)}
+/* welcome */
+.stage{position:relative;min-height:380px;display:flex;align-items:center;justify-content:center;margin:12px 0}
+.meme{position:absolute;inset:0;margin:auto;max-width:420px;height:fit-content;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:22px 18px;text-align:center;opacity:0;transform:rotate(-3deg) scale(.9);transition:.5s;box-shadow:6px 6px 0 var(--red)}
+.meme.on{opacity:1;transform:rotate(-1.5deg) scale(1)}
+.meme .big{font-size:84px;line-height:1.1}
+.meme .top{font-weight:900;text-transform:uppercase;font-size:18px}
+.meme .bot{font-weight:800;font-size:17px;margin-top:8px;color:var(--red)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;max-width:420px;margin:10px auto}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.float{position:fixed;font-size:34px;pointer-events:none;animation:fl 9s linear infinite;opacity:.8;z-index:0}
+@keyframes fl{from{transform:translateY(105vh) rotate(0)}to{transform:translateY(-15vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.float{display:none}.meme{transition:none}}
+/* menu */
+.opts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:20px}
+.opt{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:26px 16px;text-align:center;cursor:pointer;box-shadow:5px 5px 0 var(--green);font:inherit;color:var(--ink)}
+.opt .big{font-size:56px}.opt b{display:block;font-size:20px}
+/* wall */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.person h3{margin:0 0 6px}
+.person img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin:6px 0}
+.tag{display:inline-block;font-size:12px;background:var(--chip);border-radius:12px;padding:2px 8px;margin:2px 4px 2px 0}
+.sec{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:10px 0 2px}
+.lnk{display:inline-block;margin-top:8px;color:#fff;background:var(--green);padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600}
+.back{background:none;color:var(--red);padding:4px 0;margin-bottom:6px}
+#prev img{max-width:160px;border-radius:10px;display:block;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+
+<section class="view on center" id="welcome">
+  <h1>🎅 Office <span>Secret Santa</span> 🤫</h1>
+  <p class="msg">Loading mandatory fun… please hold, HR is approving the vibes.</p>
+  <div class="stage" id="stage"></div>
+  <div class="bar"><i id="prog"></i></div>
+  <p><button id="enter">Okay I’m ready, let’s go 🎁</button></p>
+  <p class="hint">Memes keep looping. Skip whenever, we won’t tell the manager.</p>
+</section>
+
+<section class="view" id="login">
+  <div class="center">
+    <h1>Santa needs to <span>check your ID</span> 🕵️</h1>
+    <p class="msg">Enter your office email. We’ll send you a magic link, no password needed.</p>
+  </div>
+  <div class="card">
+    <label for="email">Office email</label>
+    <input type="email" id="email" placeholder="you@yourcompany.com" autocomplete="email">
+    <p><button id="sendLink">Send me the magic link ✨</button></p>
+    <p class="msg" id="loginMsg"></p>
+  </div>
+</section>
+
+<section class="view" id="menu">
+  <div class="center">
+    <h1>So, what’s the <span>plan</span>, bestie?</h1>
+    <p class="msg">Budget this year: ₹500. Yes, even for your boss’s favourite person.</p>
+  </div>
+  <div class="opts">
+    <button class="opt" id="goForm"><span class="big">✍️</span><b>Give or edit my wish</b><span class="msg">Tell Santa what you actually want</span></button>
+    <button class="opt" id="goWall"><span class="big">👀</span><b>See everyone’s wishes</b><span class="msg">Stalk responsibly</span></button>
+  </div>
+  <p class="center msg" id="status"></p>
+  <p class="center"><button class="back" id="signout">Sign out</button></p>
+</section>
+
+<section class="view" id="form">
+  <button class="back" data-go="menu">← Back</button>
+  <div class="card">
+    <h2 style="margin-top:0">✍️ My wish</h2>
+    <label for="name">Your name</label>
+    <input type="text" id="name" maxlength="60" placeholder="e.g. Priya from Design">
+
+    <label for="item">What do you want?</label>
+    <input type="text" id="item" maxlength="120" placeholder="e.g. Maybelline lip tint, a cute notebook, Lays Magic Masala x5">
+    <label for="link">Link to the item (optional)</label>
+    <input type="url" id="link" maxlength="500" placeholder="https://… Nykaa, Amazon, Myntra, anything">
+    <label for="photo">Or a photo of it (optional)</label>
+    <input type="file" id="photo" accept="image/*">
+    <div id="prev"></div>
+    <div class="hint">A screenshot works great. Link, photo, both, or neither is fine.</div>
+
+    <label for="size">Shade, size, colour, flavour…</label>
+    <input type="text" id="size" maxlength="150" placeholder="e.g. shade 02 Rosewood, size M, no nuts please">
+
+    <p class="tag" style="margin-top:16px;font-size:14px">🎁 Office budget: ₹500 for everyone</p>
+
+    <label>Please don’t get me 🙅</label>
+    <div class="nos" id="nos"></div>
+    <label for="other">Other things I don’t want</label>
+    <input type="text" id="other" maxlength="150" placeholder="e.g. anything with glitter, plants, socks">
+
+    <label class="chk" style="margin-top:16px"><input type="checkbox" id="noidea"> I have no idea, surprise me!</label>
+    <div id="ideaBox" style="display:none">
+      <label for="ideas">Things I might like</label>
+      <textarea id="ideas" maxlength="300" placeholder="Snacks, stationery, skincare, cozy stuff, books, desk plants…"></textarea>
+    </div>
+    <p><button id="save">Save my wish 🎄</button> <span id="saved" class="msg"></span></p>
+  </div>
+</section>
+
+<section class="view" id="wall">
+  <button class="back" data-go="menu">← Back</button>
+  <h2 style="margin:0 0 4px">👀 Everyone’s wishes</h2>
+  <p class="msg" style="margin:0 0 10px">Budget for everyone: ₹500</p>
+  <input type="text" id="search" placeholder="Search by name or wish…" style="margin-bottom:14px;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">
+  <div class="grid" id="list"></div>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ====== 1) PUT YOUR SUPABASE DETAILS HERE (Project Settings -> API) ====== */
+const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR-ANON-PUBLIC-KEY";
+/* ======================================================================== */
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const BUCKET = "wish-photos";
+const NOS=["Mug","Water bottle","Tiffin","Wallet","Perfume","Candle","Watch"];
+const MEMES=[
+ ["😼","Me watching you pick a gift","Plot twist: it’s a mug"],
+ ["🙀","Opening a gift","Another candle?!"],
+ ["💼","Per my last email","I said NO MUGS."],
+ ["😹","Secret Santa budget: ₹500","Expectation: iPhone. Reality: a very nice pen"],
+ ["🐱","HR: “It’s optional fun”","Also HR: “Why aren’t you participating?”"],
+ ["🫠","Me at 6:59 pm on the last day","Buying a gift from the pantry"],
+ ["😾","That one colleague","Who guesses who’s who in 4 minutes"],
+ ["📧","Reply-all: “Who got me the wallet?”","Nobody. Stop."],
+ ["🐈","Cat looks at gift card","Cat wants only the box"],
+ ["🎁","Gift wrapped in 14 layers of tape","It’s a keychain. A keychain."],
+ ["🤝","Your Secret Santa asked what you like","Finally. Someone gets it."],
+ ["🧦","Socks again?","Bold of you to assume I’m not grateful. I am. Slightly."]
+];
+const $=id=>document.getElementById(id);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const safeUrl=u=>{try{const x=new URL(u);return x.protocol==="https:"?x.href:null}catch(e){return null}};
+const photoUrl=p=>sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+let myId=null,docs=[],photoPath="",cur=0,timer=null,channel=null,formFilled=false;
+
+/* ---------- welcome ---------- */
+const stage=$("stage");
+MEMES.forEach(m=>{const d=el("div",null,"meme");d.appendChild(el("div",m[0],"big"));d.appendChild(el("div",m[1],"top"));d.appendChild(el("div",m[2],"bot"));stage.appendChild(d)});
+function show(i){const ms=stage.children;[...ms].forEach((x,k)=>x.classList.toggle("on",k===i));$("prog").style.width=((i+1)/ms.length*100)+"%"}
+show(0);timer=setInterval(()=>{cur=(cur+1)%MEMES.length;show(cur)},5000);
+["🎅","🐱","🎁","😹","❄️","🍪","🎄","🐈"].forEach((s,i)=>{const f=el("div",s,"float");f.style.left=(6+i*12)+"%";f.style.animationDelay=(-i*1.4)+"s";f.style.animationDuration=(8+i%4*2)+"s";document.body.appendChild(f)});
+
+/* ---------- navigation ---------- */
+function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v));window.scrollTo(0,0);if(v!=="welcome")clearInterval(timer)}
+$("enter").onclick=()=>go(myId?"menu":"login");
+$("goForm").onclick=()=>go("form");$("goWall").onclick=()=>go("wall");
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ---------- login (magic link) ---------- */
+$("sendLink").onclick=async()=>{
+  const email=$("email").value.trim(),out=$("loginMsg");
+  if(!email){out.textContent="Type your office email first.";return}
+  out.textContent="Sending…";
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split("#")[0].split("?")[0]}});
+  out.textContent=error?"Couldn’t send the link: "+error.message:"Check your inbox (and spam) for the magic link, then click it. ✨";
+};
+$("signout").onclick=async()=>{await sb.auth.signOut();go("welcome")};
+
+/* ---------- form ---------- */
+$("nos").innerHTML=NOS.map(n=>`<label><input type="checkbox" value="${n}"> ${n}</label>`).join("");
+$("noidea").onchange=()=>$("ideaBox").style.display=$("noidea").checked?"block":"none";
+function showPrev(){const p=$("prev");p.textContent="";if(!photoPath)return;const i=el("img");i.src=photoUrl(photoPath);i.alt="Wish photo";p.appendChild(i);const b=el("button","Remove photo","ghost");b.type="button";b.onclick=()=>{photoPath="";showPrev()};p.appendChild(b)}
+function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),"image/jpeg",.8)};im.onerror=rej;im.src=u})}
+$("photo").onchange=async e=>{
+  const f=e.target.files[0];if(!f||!myId)return;
+  $("saved").textContent="Uploading photo…";
+  try{
+    const path=myId+"/"+Date.now()+".jpg";
+    const {error}=await sb.storage.from(BUCKET).upload(path,await shrink(f),{contentType:"image/jpeg"});
+    if(error)throw error;
+    photoPath=path;showPrev();$("saved").textContent="";
+  }catch(err){$("saved").textContent="Photo didn’t upload. Try a smaller one or use a link."}
+};
+function fillMine(){
+  const m=docs.find(d=>d.user_id===myId);if(!m)return;
+  $("name").value=m.name||"";$("item").value=m.item||"";$("link").value=m.link||"";$("size").value=m.size||"";
+  $("other").value=m.other||"";$("ideas").value=m.ideas||"";
+  $("noidea").checked=!!m.noidea;$("ideaBox").style.display=m.noidea?"block":"none";
+  document.querySelectorAll("#nos input").forEach(i=>i.checked=(m.nos||[]).includes(i.value));
+  photoPath=m.photo_path||"";showPrev();
+}
+$("save").onclick=async()=>{
+  const out=$("saved");
+  if(!myId){out.textContent="You’re not signed in.";return}
+  const name=$("name").value.trim();if(!name){out.textContent="Add your name first 🙈";return}
+  const link=$("link").value.trim();if(link&&!safeUrl(link)){out.textContent="Link must start with https://";return}
+  const row={user_id:myId,name,item:$("item").value.trim(),link,photo_path:photoPath,size:$("size").value.trim(),
+    other:$("other").value.trim(),noidea:$("noidea").checked,ideas:$("ideas").value.trim(),
+    nos:[...document.querySelectorAll("#nos input:checked")].map(i=>i.value)};
+  const {error}=await sb.from("wishes").upsert(row,{onConflict:"user_id"});
+  out.textContent=error?"Couldn’t save. Is your email on the Santa list?":"Saved! Santa is taking notes 🎅";
+  if(!error)loadWishes();
+};
+
+/* ---------- wall ---------- */
+function render(){
+  const q=$("search").value.trim().toLowerCase(),box=$("list");box.textContent="";
+  const rows=docs.filter(d=>!q||JSON.stringify(d).toLowerCase().includes(q));
+  if(!rows.length){box.appendChild(el("p",docs.length?"No matches.":"No wishes yet. Be the first, legend!","msg"));return}
+  rows.forEach(d=>{
+    const c=el("div",null,"card person");
+    c.appendChild(el("h3",d.name||"Someone"));
+    if(d.item){c.appendChild(el("div","Wants","sec"));c.appendChild(el("div",d.item))}
+    if(d.photo_path){const i=el("img");i.src=photoUrl(d.photo_path);i.alt="Photo of "+(d.item||"wish");i.loading="lazy";c.appendChild(i)}
+    const u=d.link&&safeUrl(d.link);
+    if(u){const a=el("a","Open link ↗","lnk");a.href=u;a.target="_blank";a.rel="noopener noreferrer";c.appendChild(a)}
+    if(d.size){c.appendChild(el("div","Shade / size","sec"));c.appendChild(el("div",d.size))}
+    if(d.noidea){c.appendChild(el("div","No idea, surprise me!","sec"));if(d.ideas)c.appendChild(el("div",d.ideas))}
+    const no=(d.nos||[]).concat(d.other?[d.other]:[]);
+    if(no.length){c.appendChild(el("div","Please don’t get","sec"));no.forEach(n=>c.appendChild(el("span",n,"tag")))}
+    box.appendChild(c);
+  });
+}
+$("search").oninput=render;
+
+async function loadWishes(){
+  const {data,error}=await sb.from("wishes").select("*").order("updated_at",{ascending:false});
+  if(error){$("status").textContent="Couldn’t load wishes. Try refreshing.";return}
+  docs=data||[];
+  const isAllowed=await sb.rpc("is_allowed");
+  $("status").textContent=isAllowed.data===false?"Hmm, your email isn’t on the Santa list. Ask the organiser to add it.":"";
+  render();
+  if(!formFilled){fillMine();formFilled=true}
+}
+
+/* ---------- session ---------- */
+sb.auth.onAuthStateChange((event,session)=>{
+  if(session){
+    myId=session.user.id;
+    setTimeout(loadWishes,0);
+    if(!channel)channel=sb.channel("wishes-live").on("postgres_changes",{event:"*",schema:"public",table:"wishes"},()=>loadWishes()).subscribe();
+    if($("login").classList.contains("on"))go("menu");
+  }else{
+    myId=null;docs=[];formFilled=false;render();
+    if(channel){sb.removeChannel(channel);channel=null}
+  }
+});
+render();
+</script>
+</body>
+</html>
