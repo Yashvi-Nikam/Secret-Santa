@@ -2,10 +2,10 @@
 // Run on YOUR computer, once:   node make_users.mjs        (needs Node 18 or newer)
 // NEVER put the service_role key in index.html or upload this file with the key filled in.
 
-const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";
-const SERVICE_ROLE_KEY = "YOUR-SERVICE-ROLE-KEY";   // Project Settings -> API -> service_role (secret)
-const PASSWORD = "ChangeMe123";                      // the one shared password (at least 6 characters)
-const NAMES = ["Priya", "Rahul", "Anita"];           // put all 25 first names here, each different
+const SUPABASE_URL = "https://urnsjzahiblaefiffosf.supabase.co";
+const SERVICE_ROLE_KEY = "sb_secret_jaaCP3e0OugUdTWGfnkzRw_FfDPKz84";   // Project Settings -> API -> service_role (secret)
+const PASSWORD = "Password123";                      // the one shared password (at least 6 characters)
+const NAMES = [""];           // put all 25 first names here, each different
 
 const slug = n => n.toLowerCase().trim().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "");
 const headers = { apikey: SERVICE_ROLE_KEY, Authorization: "Bearer " + SERVICE_ROLE_KEY, "Content-Type": "application/json" };
