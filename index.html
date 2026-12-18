@@ -18,7 +18,7 @@ h1{font-size:32px;margin:8px 0;line-height:1.15}h1 span{color:var(--red)}
 .center{text-align:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
 label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
-input[type=text],input[type=url],input[type=email],textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=text],input[type=url],input[type=email],input[type=password],textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
 textarea{min-height:70px;resize:vertical}
 .nos{display:flex;flex-wrap:wrap;gap:8px}
 .nos label,.chk{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;background:var(--chip);padding:6px 10px;border-radius:20px;cursor:pointer}
@@ -67,12 +67,14 @@ button.ghost{background:transparent;color:var(--red);border:2px solid var(--red)
 <section class="view" id="login">
   <div class="center">
     <h1>Santa needs to <span>check your ID</span> 🕵️</h1>
-    <p class="msg">Enter your office email. We’ll send you a magic link, no password needed.</p>
+    <p class="msg">Type your name and the secret office password. No emails, no drama.</p>
   </div>
   <div class="card">
-    <label for="email">Office email</label>
-    <input type="email" id="email" placeholder="you@yourcompany.com" autocomplete="email">
-    <p><button id="sendLink">Send me the magic link ✨</button></p>
+    <label for="loginName">Your name (the one the organiser added)</label>
+    <input type="text" id="loginName" placeholder="e.g. Priya" autocomplete="off">
+    <label for="loginPw">Secret password</label>
+    <input type="password" id="loginPw" autocomplete="off">
+    <p><button id="signIn">Let me in 🎅</button></p>
     <p class="msg" id="loginMsg"></p>
   </div>
 </section>
@@ -138,8 +140,8 @@ button.ghost{background:transparent;color:var(--red);border:2px solid var(--red)
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* ====== 1) PUT YOUR SUPABASE DETAILS HERE (Project Settings -> API) ====== */
-const SUPABASE_URL = "https://urnsjzahiblaefiffosf.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_T60KV_lX-obNMyfWDA5tJQ_hUq7APIU";
+const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR-ANON-PUBLIC-KEY";
 /* ======================================================================== */
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -178,13 +180,15 @@ $("enter").onclick=()=>go(myId?"menu":"login");
 $("goForm").onclick=()=>go("form");$("goWall").onclick=()=>go("wall");
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 
-/* ---------- login (magic link) ---------- */
-$("sendLink").onclick=async()=>{
-  const email=$("email").value.trim(),out=$("loginMsg");
-  if(!email){out.textContent="Type your office email first.";return}
-  out.textContent="Sending…";
-  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split("#")[0].split("?")[0]}});
-  out.textContent=error?"Couldn’t send the link: "+error.message:"Check your inbox (and spam) for the magic link, then click it. ✨";
+/* ---------- login (name + shared password) ---------- */
+/* Each person is a Supabase user with the email <name>@example.com (no email is ever sent). */
+const slug=n=>n.toLowerCase().trim().replace(/[^a-z0-9]+/g,".").replace(/^\.+|\.+$/g,"");
+$("signIn").onclick=async()=>{
+  const name=$("loginName").value,pw=$("loginPw").value,out=$("loginMsg");
+  if(!slug(name)||!pw){out.textContent="Type your name and the secret password.";return}
+  out.textContent="Checking…";
+  const {error}=await sb.auth.signInWithPassword({email:slug(name)+"@example.com",password:pw});
+  out.textContent=error?"Nope! Wrong name or password. Santa is watching 👀":"";
 };
 $("signout").onclick=async()=>{await sb.auth.signOut();go("welcome")};
 
@@ -220,7 +224,7 @@ $("save").onclick=async()=>{
     other:$("other").value.trim(),noidea:$("noidea").checked,ideas:$("ideas").value.trim(),
     nos:[...document.querySelectorAll("#nos input:checked")].map(i=>i.value)};
   const {error}=await sb.from("wishes").upsert(row,{onConflict:"user_id"});
-  out.textContent=error?"Couldn’t save. Is your email on the Santa list?":"Saved! Santa is taking notes 🎅";
+  out.textContent=error?"Couldn’t save. Is your name on the Santa list?":"Saved! Santa is taking notes 🎅";
   if(!error)loadWishes();
 };
 
@@ -250,7 +254,7 @@ async function loadWishes(){
   if(error){$("status").textContent="Couldn’t load wishes. Try refreshing.";return}
   docs=data||[];
   const isAllowed=await sb.rpc("is_allowed");
-  $("status").textContent=isAllowed.data===false?"Hmm, your email isn’t on the Santa list. Ask the organiser to add it.":"";
+  $("status").textContent=isAllowed.data===false?"Hmm, your name isn’t on the Santa list. Ask the organiser to add it.":"";
   render();
   if(!formFilled){fillMine();formFilled=true}
 }
